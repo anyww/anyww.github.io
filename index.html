@@ -324,7 +324,7 @@
               <span class="w-9 h-9 rounded-xl accent-bg-soft flex items-center justify-center text-lg">🏷️</span>
               <div>
                 <h3 class="font-bold text-base">本書彩色索引貼色碼</h3>
-                <p class="text-xs text-muted-custom">點擊色塊可自由更改顏色與分類說明</p>
+                <p class="text-xs text-muted-custom">點擊色塊可自由更改顏色、名稱與分類說明，也可刪除多餘色碼</p>
               </div>
             </div>
             <button type="button" onclick="addCustomTag()" class="px-3 py-1.5 rounded-xl border border-custom text-xs font-medium flex items-center gap-1">
@@ -717,7 +717,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'ai_reading_studio_v4';
+    const STORAGE_KEY = 'ai_reading_studio_v5';
     const ALL_TEXTURES = ['texture-plain', 'texture-paper', 'texture-dots', 'texture-grid', 'texture-lined', 'texture-diagonal'];
 
     const RESEARCH_TYPE_LABELS = {
@@ -1256,14 +1256,21 @@
       }
     }
 
-    // ==================== 索引貼色碼與批注編輯、刪除 ====================
+    // ==================== 索引貼色碼（新增、修改、刪除）與批注編輯、刪除 ====================
     function renderStickyTags() {
       const book = getCurrentBook();
+      const canDelete = book.tags.length > 1;
+
       document.getElementById('sticky-tags-editor').innerHTML = book.tags.map(t => `
         <div class="p-3.5 rounded-2xl border border-custom space-y-1.5">
           <div class="flex items-center gap-2">
             <input type="color" value="${t.color}" onchange="updateTagColor('${t.id}', this.value)" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent" />
-            <input type="text" value="${escapeHtml(t.name)}" onchange="updateTagName('${t.id}', this.value)" class="font-bold text-sm bg-transparent border-b border-transparent focus:border-current focus:outline-none flex-1" />
+            <input type="text" value="${escapeHtml(t.name)}" onchange="updateTagName('${t.id}', this.value)" class="font-bold text-sm bg-transparent border-b border-transparent focus:border-current focus:outline-none flex-1 min-w-0" />
+            ${canDelete ? `
+              <button type="button" onclick="deleteCustomTag('${t.id}')" class="p-1 rounded-lg border border-custom text-muted-custom hover:opacity-80 shrink-0" title="刪除此色碼">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            ` : ''}
           </div>
           <input type="text" value="${escapeHtml(t.desc)}" onchange="updateTagDesc('${t.id}', this.value)" class="text-xs text-muted-custom bg-transparent border-b border-transparent focus:border-current focus:outline-none w-full" />
         </div>
@@ -1282,15 +1289,47 @@
           <button type="button" onclick="quickClipEbookQuote('${t.id}')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-zinc-800 border border-custom">貼為「${escapeHtml(t.name)}」</button>
         `).join('');
       }
+
+      if (typeof lucide !== 'undefined') lucide.createIcons();
     }
 
     function updateTagColor(id, c) { const t = getCurrentBook().tags.find(x => x.id === id); if (t) { t.color = c; getCurrentBook().updatedAt = Date.now(); saveState(); renderStickyTags(); renderNotesList(); markBackupDirty('已更改索引貼顏色'); } }
     function updateTagName(id, n) { const t = getCurrentBook().tags.find(x => x.id === id); if (t) { t.name = n; getCurrentBook().updatedAt = Date.now(); saveState(); renderStickyTags(); renderNotesList(); markBackupDirty('已更改索引貼名稱'); } }
     function updateTagDesc(id, d) { const t = getCurrentBook().tags.find(x => x.id === id); if (t) { t.desc = d; getCurrentBook().updatedAt = Date.now(); saveState(); } }
+
     function addCustomTag() {
       const book = getCurrentBook();
       book.tags.push({ id: 't_' + Date.now(), color: '#8B5CF6', name: '新分類', desc: '自訂重點分類' });
-      book.updatedAt = Date.now(); saveState(); renderStickyTags(); markBackupDirty('已新增索引貼色碼');
+      book.updatedAt = Date.now();
+      saveState();
+      renderStickyTags();
+      markBackupDirty('已新增索引貼色碼');
+    }
+
+    function deleteCustomTag(tagId) {
+      const book = getCurrentBook();
+      if (book.tags.length <= 1) {
+        return showToast('至少需要保留 1 個索引貼色碼！');
+      }
+      const idx = book.tags.findIndex(t => t.id === tagId);
+      if (idx === -1) return;
+
+      book.tags.splice(idx, 1);
+      const fallbackTagId = book.tags[0].id;
+
+      if (selectedNoteTagId === tagId) {
+        selectedNoteTagId = fallbackTagId;
+      }
+      book.notes.forEach(n => {
+        if (n.tagId === tagId) n.tagId = fallbackTagId;
+      });
+
+      book.updatedAt = Date.now();
+      saveState();
+      renderStickyTags();
+      renderNotesList();
+      markBackupDirty('已刪除索引貼色碼');
+      showToast('已刪除該索引貼色碼');
     }
 
     function setNoteFormMode(isEditing) {
