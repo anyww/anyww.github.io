@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Iansui&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <style>
@@ -50,6 +50,23 @@
       background-image:
         linear-gradient(to right, var(--border-color) 1px, transparent 1px),
         linear-gradient(to bottom, var(--border-color) 1px, transparent 1px);
+    }
+    .texture-lined {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 27px,
+        var(--border-color) 28px
+      );
+    }
+    .texture-diagonal {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(160, 140, 110, 0.05) 0px,
+        rgba(160, 140, 110, 0.05) 2px,
+        transparent 2px,
+        transparent 10px
+      );
     }
 
     .wallpaper-minimal { background: transparent; }
@@ -115,7 +132,6 @@
 <body class="min-h-screen texture-paper pb-20 relative">
 
   <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
-  <!-- 合併匯入專用隱藏檔案輸入 -->
   <input type="file" id="merge-import-json-input" accept=".json,application/json" class="hidden" onchange="handleMergeImportFile(event)" />
 
   <!-- ===================================================================== -->
@@ -139,25 +155,19 @@
         </div>
 
         <div class="flex items-center gap-2 flex-wrap shrink-0">
-          <!-- 備份狀態燈號（點擊直接匯出） -->
           <button type="button" id="backup-status-indicator" onclick="exportReadingJsonWithStatus()" class="px-3 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5 cursor-pointer border border-custom card-surface"></button>
-
-          <!-- 合併匯入按鈕 -->
-          <button type="button" onclick="triggerMergeImportJson()" class="px-3 py-2 rounded-xl border border-custom card-surface hover:scale-[1.02] transition-transform text-xs font-bold flex items-center gap-1.5 shadow-2xs" title="依書籍 id 與時間戳記智慧合併，不會覆蓋本機新書">
+          <button type="button" onclick="triggerMergeImportJson()" class="px-3 py-2 rounded-xl border border-custom card-surface hover:scale-[1.02] transition-transform text-xs font-bold flex items-center gap-1.5 shadow-2xs">
             <i data-lucide="git-merge" class="w-4 h-4 accent-text"></i>
             <span>合併匯入</span>
           </button>
-
           <button type="button" onclick="openWallpaperModal()" class="px-3 py-2 rounded-xl border border-custom card-surface hover:scale-[1.02] transition-transform text-xs font-bold flex items-center gap-1.5 shadow-2xs">
             <i data-lucide="image" class="w-4 h-4 accent-text"></i>
             <span>桌布</span>
           </button>
-
           <button type="button" onclick="toggleStyleDrawer()" class="px-3 py-2 rounded-xl border border-custom card-surface hover:scale-[1.02] transition-transform text-xs font-bold flex items-center gap-1.5 shadow-2xs">
             <i data-lucide="palette" class="w-4 h-4 accent-text"></i>
             <span>風格</span>
           </button>
-
           <button type="button" onclick="openNewBookModal()" class="px-4 py-2 rounded-xl accent-bg hover:opacity-95 hover:scale-[1.02] transition-all text-xs font-bold flex items-center gap-1.5 shadow-md">
             <i data-lucide="plus" class="w-4 h-4"></i>
             <span>新增書籍</span>
@@ -203,7 +213,6 @@
 
           <button type="button" onclick="openBadgeModal()" class="relative group w-11 h-11 rounded-2xl border-2 border-custom flex items-center justify-center text-xl shrink-0 overflow-hidden bg-amber-50/50">
             <span id="ws-badge-emoji">📖</span>
-            <img id="ws-badge-img" src="" alt="徽章" class="hidden w-full h-full object-cover" />
           </button>
 
           <div class="flex-1 min-w-0">
@@ -309,7 +318,6 @@
           </div>
         </div>
 
-        <!-- 彩色索引貼 -->
         <div class="card-surface border border-custom rounded-3xl p-6 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2.5">
@@ -326,7 +334,6 @@
           <div id="sticky-tags-editor" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
         </div>
 
-        <!-- 閱讀計畫拆解器＋專注閱讀時長記錄器 -->
         <div class="card-surface border border-custom rounded-3xl p-6 shadow-sm space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2.5">
@@ -573,24 +580,60 @@
     </div>
   </div>
 
-  <!-- 風格抽屜 -->
+  <!-- 個人化風格工作室抽屜 -->
   <div id="style-drawer-backdrop" onclick="toggleStyleDrawer()" class="fixed inset-0 bg-black/30 z-40 hidden no-print"></div>
-  <aside id="style-drawer" class="fixed top-0 right-0 h-full w-80 max-w-[90vw] card-surface border-l border-custom z-50 p-6 shadow-2xl transform translate-x-full transition-transform duration-300 space-y-5 no-print">
+  <aside id="style-drawer" class="fixed top-0 right-0 h-full w-80 max-w-[90vw] card-surface border-l border-custom z-50 p-6 shadow-2xl transform translate-x-full transition-transform duration-300 space-y-5 overflow-y-auto no-print">
     <div class="flex items-center justify-between border-b border-custom pb-3">
       <h2 class="font-bold text-base">個人化風格工作室</h2>
       <button type="button" onclick="toggleStyleDrawer()"><i data-lucide="x" class="w-5 h-5"></i></button>
     </div>
+
     <div class="grid grid-cols-2 gap-2 text-xs">
       <button type="button" onclick="setTheme('cream')" class="p-2.5 rounded-xl border border-custom bg-[#FAF7F2] text-[#2D2A26]">晨光奶油白</button>
       <button type="button" onclick="setTheme('matcha')" class="p-2.5 rounded-xl border border-custom bg-[#F2F6F1] text-[#233025]">森林抹茶綠</button>
       <button type="button" onclick="setTheme('morandi')" class="p-2.5 rounded-xl border border-custom bg-[#F0F3F6] text-[#262E38]">莫蘭迪霧藍</button>
       <button type="button" onclick="setTheme('dark')" class="p-2.5 rounded-xl border border-custom bg-[#16161A] text-[#F4F4F6]">深夜護眼模式</button>
     </div>
+
     <div class="space-y-2 text-xs">
       <div class="font-bold text-muted-custom">切換字體</div>
-      <button type="button" onclick="setFontFamily('\'Noto Sans TC\', sans-serif')" class="w-full p-2.5 rounded-xl border border-custom text-left">現代無襯線體</button>
-      <button type="button" onclick="setFontFamily('\'Noto Serif TC\', serif')" class="w-full p-2.5 rounded-xl border border-custom text-left">優雅書卷明體</button>
-      <button type="button" onclick="setFontFamily('\'Zen Maru Gothic\', sans-serif')" class="w-full p-2.5 rounded-xl border border-custom text-left">圓潤手寫手帳體</button>
+      <button type="button" onclick="setFontFamily('\'Noto Sans TC\', sans-serif')" class="w-full p-2 rounded-xl border border-custom text-left">現代無襯線體</button>
+      <button type="button" onclick="setFontFamily('\'Noto Serif TC\', serif')" class="w-full p-2 rounded-xl border border-custom text-left">優雅書卷明體</button>
+      <button type="button" onclick="setFontFamily('\'Zen Maru Gothic\', sans-serif')" class="w-full p-2 rounded-xl border border-custom text-left">圓潤手寫手帳體</button>
+      <button type="button" onclick="setFontFamily('\'LXGW WenKai TC\', sans-serif')" class="w-full p-2 rounded-xl border border-custom text-left">霞鶩文楷（書卷手寫）</button>
+      <button type="button" onclick="setFontFamily('\'Iansui\', sans-serif')" class="w-full p-2 rounded-xl border border-custom text-left">芫荽（台灣硬筆楷書）</button>
+    </div>
+
+    <div class="space-y-2 text-xs">
+      <div class="font-bold text-muted-custom">紙張與手帳紋理</div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="setTexture('texture-plain')" class="p-2 rounded-xl border border-custom text-left">純淨素面</button>
+        <button type="button" onclick="setTexture('texture-paper')" class="p-2 rounded-xl border border-custom text-left">溫暖紙質感</button>
+        <button type="button" onclick="setTexture('texture-dots')" class="p-2 rounded-xl border border-custom text-left">點陣筆記本</button>
+        <button type="button" onclick="setTexture('texture-grid')" class="p-2 rounded-xl border border-custom text-left">方格手帳紙</button>
+        <button type="button" onclick="setTexture('texture-lined')" class="p-2 rounded-xl border border-custom text-left">橫線筆記本</button>
+        <button type="button" onclick="setTexture('texture-diagonal')" class="p-2 rounded-xl border border-custom text-left">斜紋織布</button>
+      </div>
+    </div>
+
+    <div class="p-3.5 rounded-2xl border border-custom bg-black/[0.02] dark:bg-white/[0.03] space-y-2.5">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold uppercase tracking-wider text-muted-custom">✨ 自訂書房風格預設</span>
+        <span id="saved-style-badge" class="text-[11px] text-muted-custom">尚未儲存預設</span>
+      </div>
+      <p id="saved-style-summary" class="text-xs text-muted-custom leading-relaxed">
+        將目前的護眼主題、主色調、字體、紙張紋理與書房桌布存為一鍵套用的專屬風格。
+      </p>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button type="button" onclick="saveCurrentStudyStylePreset()" class="py-2 px-3 rounded-xl accent-bg text-xs font-bold flex items-center justify-center gap-1 shadow-2xs hover:opacity-90">
+          <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i>
+          <span>存為我的預設</span>
+        </button>
+        <button type="button" id="btn-apply-saved-style" onclick="applySavedStudyStylePreset()" class="py-2 px-3 rounded-xl border border-custom card-surface text-xs font-bold flex items-center justify-center gap-1 hover:opacity-80 disabled:opacity-40">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 accent-text"></i>
+          <span>一鍵套用預設</span>
+        </button>
+      </div>
     </div>
   </aside>
 
@@ -617,8 +660,8 @@
 
   <script>
     const STORAGE_KEY = 'ai_reading_studio_v3';
+    const ALL_TEXTURES = ['texture-plain', 'texture-paper', 'texture-dots', 'texture-grid', 'texture-lined', 'texture-diagonal'];
 
-    // 以你提供的備份檔為預設初始狀態，並加入時間戳記與備份狀態欄位
     const INITIAL_DATA = {
       activeView: 'library',
       activeBookId: 'book_1795442012774',
@@ -634,6 +677,7 @@
       fontFamily: "'Zen Maru Gothic', sans-serif",
       fontSize: 16,
       texture: 'texture-paper',
+      savedStudyStyle: null,
       wallpaper: { type: 'preset', presetClass: 'wallpaper-coffee', customImage: '', overlayOpacity: 35, blurPx: 2 },
       backupMeta: { lastExportedAt: Date.parse('2026-12-11T00:00:00Z'), lastMergedAt: 0, pendingChanges: 0 },
       books: [
@@ -749,38 +793,10 @@
     };
 
     const GENRE_ADVICE_MAP = {
-      growth: {
-        title: '🌱 散文與自我成長類 — 筆記建議方向',
-        tips: [
-          '重「共鳴與微行動」而非死記架構，記下觸動你的轉念瞬間。',
-          '把書中觀點對照自己最近的生活情境，寫出一個 1cm 小實驗。',
-          '挑出最想留給自己或朋友的一句話，標記為專屬金句。'
-        ]
-      },
-      fiction: {
-        title: '🎭 小說與懸疑推理類 — 筆記建議方向',
-        tips: [
-          '留意反覆出現的意象、物品或場景暗示，避免錯過伏筆。',
-          '記錄角色做出關鍵選擇時的動機與情緒轉折。',
-          '只整理目前已讀進度的關係與線索，嚴格防劇透。'
-        ]
-      },
-      nonfiction: {
-        title: '🧠 商業與心理科學類 — 筆記建議方向',
-        tips: [
-          '區分核心原理/實驗依據與實際可操作的步驟。',
-          '用費曼學習法以白話重寫專有名詞，確認真正理解。',
-          '檢視觀點適用的情境與邊界條件。'
-        ]
-      },
-      classic: {
-        title: '🏛️ 文學名著與歷史類 — 筆記建議方向',
-        tips: [
-          '先理解時代與社會背景，再體會人物處境與選擇。',
-          '整理角色脈絡與象徵意象，感受作品的歷史重量。',
-          '記錄打動你的文學修辭與深層提問。'
-        ]
-      }
+      growth: { title: '🌱 散文與自我成長類 — 筆記建議方向', tips: ['重「共鳴與微行動」而非死記架構，記下觸動你的轉念瞬間。', '把書中觀點對照自己最近的生活情境，寫出一個 1cm 小實驗。', '挑出最想留給自己或朋友的一句話，標記為專屬金句。'] },
+      fiction: { title: '🎭 小說與懸疑推理類 — 筆記建議方向', tips: ['留意反覆出現的意象、物品或場景暗示，避免錯過伏筆。', '記錄角色做出關鍵選擇時的動機與情緒轉折。', '只整理目前已讀進度的關係與線索，嚴格防劇透。'] },
+      nonfiction: { title: '🧠 商業與心理科學類 — 筆記建議方向', tips: ['區分核心原理/實驗依據與實際可操作的步驟。', '用費曼學習法以白話重寫專有名詞，確認真正理解。', '檢視觀點適用的情境與邊界條件。'] },
+      classic: { title: '🏛️ 文學名著與歷史類 — 筆記建議方向', tips: ['先理解時代與社會背景，再體會人物處境與選擇。', '整理角色脈絡與象徵意象，感受作品的歷史重量。', '記錄打動你的文學修辭與深層提問。'] }
     };
 
     let appState = loadState();
@@ -831,9 +847,7 @@
 
     // ==================== 備份狀態與離開提醒 ====================
     function ensureBackupMeta() {
-      if (!appState.backupMeta) {
-        appState.backupMeta = { lastExportedAt: 0, lastMergedAt: 0, pendingChanges: 0 };
-      }
+      if (!appState.backupMeta) appState.backupMeta = { lastExportedAt: 0, lastMergedAt: 0, pendingChanges: 0 };
     }
 
     function formatTimeShort(ts) {
@@ -904,15 +918,12 @@
 
     function mergeArrayById(localArr = [], incomingArr = []) {
       const map = new Map();
-      for (const item of localArr) {
-        if (item && item.id) map.set(item.id, { ...item });
-      }
+      for (const item of localArr) { if (item && item.id) map.set(item.id, { ...item }); }
       for (const inc of incomingArr) {
         if (!inc || !inc.id) continue;
         const existing = map.get(inc.id);
-        if (!existing) {
-          map.set(inc.id, { ...inc });
-        } else {
+        if (!existing) map.set(inc.id, { ...inc });
+        else {
           const lTs = toTimestamp(existing.updatedAt || existing.createdAt || existing.date);
           const iTs = toTimestamp(inc.updatedAt || inc.createdAt || inc.date);
           map.set(inc.id, iTs >= lTs ? { ...existing, ...inc } : { ...inc, ...existing });
@@ -928,11 +939,9 @@
       const iTs = toTimestamp(incomingBook.updatedAt);
       const newer = iTs >= lTs ? incomingBook : localBook;
       const older = iTs >= lTs ? localBook : incomingBook;
-
       const mergedSecs = Math.max(Number(localBook.plan?.totalSeconds) || 0, Number(incomingBook.plan?.totalSeconds) || 0);
       return {
-        ...older,
-        ...newer,
+        ...older, ...newer,
         id: localBook.id || incomingBook.id,
         updatedAt: Math.max(lTs, iTs, Date.now()),
         plan: { ...(older.plan || {}), ...(newer.plan || {}), totalSeconds: mergedSecs },
@@ -944,22 +953,15 @@
     }
 
     function mergeReadingStates(currentState, incomingState, { syncImages = false } = {}) {
-      if (!incomingState || !Array.isArray(incomingState.books)) {
-        throw new Error('無效的 JSON 備份格式');
-      }
+      if (!incomingState || !Array.isArray(incomingState.books)) throw new Error('無效的 JSON 備份格式');
       const bookMap = new Map();
-      for (const b of (currentState.books || [])) {
-        if (b && b.id) bookMap.set(b.id, { ...b });
-      }
+      for (const b of (currentState.books || [])) { if (b && b.id) bookMap.set(b.id, { ...b }); }
       for (const incBook of incomingState.books) {
         if (!incBook || !incBook.id) continue;
         const clean = { ...incBook };
         if (!syncImages) delete clean.badgeImage;
-        if (bookMap.has(clean.id)) {
-          bookMap.set(clean.id, mergeSingleBook(bookMap.get(clean.id), clean));
-        } else {
-          bookMap.set(clean.id, { ...clean, updatedAt: toTimestamp(clean.updatedAt) || Date.now() });
-        }
+        if (bookMap.has(clean.id)) bookMap.set(clean.id, mergeSingleBook(bookMap.get(clean.id), clean));
+        else bookMap.set(clean.id, { ...clean, updatedAt: toTimestamp(clean.updatedAt) || Date.now() });
       }
       const mergedBooks = Array.from(bookMap.values()).sort((a, b) => toTimestamp(b.updatedAt) - toTimestamp(a.updatedAt));
       return {
@@ -973,19 +975,15 @@
       const blob = new Blob([JSON.stringify({ ...appState, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
-      a.download = 'ai-reading-sync.json';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      a.href = url; a.download = 'ai-reading-sync.json';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
       URL.revokeObjectURL(url);
       showToast('已匯出 ai-reading-sync.json，請存至雲端資料夾同步！');
     }
 
     function triggerMergeImportJson() {
       const input = document.getElementById('merge-import-json-input');
-      input.value = '';
-      input.click();
+      input.value = ''; input.click();
     }
 
     function handleMergeImportFile(event) {
@@ -996,8 +994,7 @@
         try {
           const incoming = JSON.parse(e.target.result);
           appState = mergeReadingStates(appState, incoming, { syncImages: false });
-          ensureBackupMeta();
-          appState.backupMeta.lastMergedAt = Date.now();
+          ensureBackupMeta(); appState.backupMeta.lastMergedAt = Date.now();
           saveState();
           if (appState.activeView === 'workspace') renderWorkspaceView();
           else renderLibraryView();
@@ -1099,15 +1096,12 @@
       renderReviewsList();
     }
 
-    // 精確分辨每本書並提供 AI 建議
     function updateGenreAdvice(shouldSave = true) {
       const book = getCurrentBook();
       const genre = document.getElementById('book-genre-select').value;
       if (shouldSave) {
-        book.genre = genre;
-        book.updatedAt = Date.now();
-        saveState();
-        markBackupDirty('已更新書籍分類');
+        book.genre = genre; book.updatedAt = Date.now();
+        saveState(); markBackupDirty('已更新書籍分類');
       }
       const advice = book.customAdvice || GENRE_ADVICE_MAP[genre] || GENRE_ADVICE_MAP.growth;
       document.getElementById('genre-advice-box').innerHTML = `
@@ -1137,8 +1131,7 @@
       const book = getCurrentBook();
       const btn = document.getElementById('btn-ai-pre-q');
       const orig = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = '<span>⏳ 生成中...</span>';
+      btn.disabled = true; btn.innerHTML = '<span>⏳ 生成中...</span>';
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${appState.aiModel || 'gemini-2.5-flash'}:generateContent?key=${appState.aiApiKey || ''}`, {
           method: 'POST',
@@ -1156,21 +1149,16 @@
           if (Array.isArray(parsed.adviceTips) && parsed.adviceTips.length) {
             book.customAdvice = { title: parsed.adviceTitle || `《${book.title}》專屬筆記方向`, tips: parsed.adviceTips };
           }
-          book.updatedAt = Date.now();
-          saveState();
-          renderWorkspaceView();
-          markBackupDirty('已生成本書 AI 思考題');
+          book.updatedAt = Date.now(); saveState(); renderWorkspaceView(); markBackupDirty('已生成本書 AI 思考題');
           showToast(`已為《${book.title}》更新專屬建議！`);
         }
       } catch (e) {
-        showToast('目前未設定 API Key 或連線中，已保留本書專屬方向；可點「複製提問指令」貼給 AI。');
+        showToast('目前未設定 API Key 或連線中，可點「複製提問指令」貼給 AI。');
       } finally {
-        btn.disabled = false;
-        btn.innerHTML = orig;
+        btn.disabled = false; btn.innerHTML = orig;
       }
     }
 
-    // 索引貼與批注
     function renderStickyTags() {
       const book = getCurrentBook();
       document.getElementById('sticky-tags-editor').innerHTML = book.tags.map(t => `
@@ -1216,14 +1204,11 @@
 
       const now = Date.now();
       book.notes.unshift({ id: 'note_' + now, tagId: selectedNoteTagId, page, quote, thought, createdAt: new Date().toISOString().slice(0, 10), updatedAt: now });
-      book.updatedAt = now;
-      saveState();
+      book.updatedAt = now; saveState();
       document.getElementById('note-page-input').value = '';
       document.getElementById('note-quote-input').value = '';
       document.getElementById('note-thought-input').value = '';
-      renderNotesList();
-      markBackupDirty('已新增索引貼批注');
-      showToast('已儲存索引貼批注！');
+      renderNotesList(); markBackupDirty('已新增索引貼批注'); showToast('已儲存索引貼批注！');
     }
 
     function renderNotesList() {
@@ -1246,7 +1231,6 @@
           }).join('');
     }
 
-    // 閱讀計畫拆解＋專注閱讀計時器
     function updatePlanAndSave() {
       const book = getCurrentBook();
       book.currentPage = Math.max(0, parseInt(document.getElementById('plan-current-page').value) || 0);
@@ -1256,9 +1240,7 @@
         targetDays: Math.max(1, parseInt(document.getElementById('plan-target-days').value) || 15),
         dailyMins: Math.max(1, parseInt(document.getElementById('plan-daily-mins').value) || 20)
       };
-      book.updatedAt = Date.now();
-      saveState();
-      calculateReadingPlan();
+      book.updatedAt = Date.now(); saveState(); calculateReadingPlan();
     }
 
     function calculateReadingPlan() {
@@ -1287,34 +1269,24 @@
         lucide.createIcons();
         readingTimerInterval = setInterval(() => {
           book.plan.totalSeconds = (Number(book.plan.totalSeconds) || 0) + 1;
-          book.updatedAt = Date.now();
-          updateTimerDisplay();
-          saveState();
+          book.updatedAt = Date.now(); updateTimerDisplay(); saveState();
         }, 1000);
       } else {
-        stopReadingTimer();
-        markBackupDirty('已記錄專注閱讀時長');
+        stopReadingTimer(); markBackupDirty('已記錄專注閱讀時長');
       }
     }
 
     function stopReadingTimer() {
-      isTimerActive = false;
-      clearInterval(readingTimerInterval);
+      isTimerActive = false; clearInterval(readingTimerInterval);
       const btn = document.getElementById('timer-toggle-btn');
-      if (btn) {
-        btn.innerHTML = `<i data-lucide="play" class="w-4 h-4"></i> 開始計時`;
-        lucide.createIcons();
-      }
+      if (btn) { btn.innerHTML = `<i data-lucide="play" class="w-4 h-4"></i> 開始計時`; lucide.createIcons(); }
     }
 
     function resetReadingTimer() {
       stopReadingTimer();
       const book = getCurrentBook();
       if (book.plan) book.plan.totalSeconds = 0;
-      book.updatedAt = Date.now();
-      saveState();
-      updateTimerDisplay();
-      markBackupDirty('已歸零閱讀時長');
+      book.updatedAt = Date.now(); saveState(); updateTimerDisplay(); markBackupDirty('已歸零閱讀時長');
     }
 
     function updateTimerDisplay() {
@@ -1326,7 +1298,6 @@
       document.getElementById('total-reading-secs-badge').textContent = secsTotal;
     }
 
-    // 複盤、讀後感、解惑指令與其他操作
     function addDailyReview() {
       const book = getCurrentBook();
       const touch = document.getElementById('review-touch-input').value.trim();
@@ -1334,13 +1305,10 @@
       if (!touch && !action) return showToast('請輸入今天的觸動或明天的微行動！');
       const now = Date.now();
       book.reviews.unshift({ id: 'rev_' + now, date: new Date().toISOString().slice(0, 10), touch: touch || '—', action: action || '—', updatedAt: now });
-      book.updatedAt = now;
-      saveState();
+      book.updatedAt = now; saveState();
       document.getElementById('review-touch-input').value = '';
       document.getElementById('review-action-input').value = '';
-      renderReviewsList();
-      markBackupDirty('已完成今日一句話複盤');
-      showToast('已完成今日一句話複盤！');
+      renderReviewsList(); markBackupDirty('已完成今日一句話複盤'); showToast('已完成今日一句話複盤！');
     }
 
     function renderReviewsList() {
@@ -1353,8 +1321,7 @@
     function saveCurrentEssay() {
       const book = getCurrentBook();
       book.finalEssay = document.getElementById('final-essay-output').value;
-      book.updatedAt = Date.now();
-      saveState();
+      book.updatedAt = Date.now(); saveState();
     }
 
     function copyWhilePrompt(type) {
@@ -1370,8 +1337,7 @@
     }
 
     function copyReadingPlanPrompt() {
-      const book = getCurrentBook();
-      const p = book.plan || {};
+      const book = getCurrentBook(); const p = book.plan || {};
       copyTextToClipboard(`我正在制定《${book.title}》的每日閱讀計畫（共 ${p.totalPages || 166} 頁，目標 ${p.targetDays || 15} 天，每天約 ${p.dailyMins || 20} 分鐘）。請幫我拆解每日進度、預留 20% 緩衝、設定檢查點與一句話複盤模板。`, '已複製閱讀計畫指令！');
     }
 
@@ -1390,25 +1356,14 @@
       try {
         const notesSummary = book.notes.map((n, i) => `${i + 1}. [${n.page}] ${n.quote || ''} ${n.thought || ''}`).join('\n');
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${appState.aiModel || 'gemini-2.5-flash'}:generateContent?key=${appState.aiApiKey || ''}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ contents: [{ parts: [{ text: `請為《${book.title}》（作者：${book.author}）撰寫一篇流暢真誠的繁體中文讀後感，自然融合以下批注，不要條列：\n${notesSummary}` }] }] })
         });
         const data = await res.json();
         const essay = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (essay) {
-          out.value = essay.trim();
-          book.finalEssay = essay.trim();
-          book.updatedAt = Date.now();
-          saveState();
-          markBackupDirty('已生成讀後感');
-          showToast('讀後感已生成！');
-        }
-      } catch (e) {
-        showToast('未設定 API Key 或連線中，可先點「複製融合 Prompt」使用。');
-      } finally {
-        btn.disabled = false; btn.innerHTML = orig;
-      }
+        if (essay) { out.value = essay.trim(); book.finalEssay = essay.trim(); book.updatedAt = Date.now(); saveState(); markBackupDirty('已生成讀後感'); showToast('讀後感已生成！'); }
+      } catch (e) { showToast('未設定 API Key 或連線中，可先點「複製融合 Prompt」使用。'); }
+      finally { btn.disabled = false; btn.innerHTML = orig; }
     }
 
     function copySpeakingCoachPrompt() {
@@ -1420,23 +1375,16 @@
       const book = getCurrentBook();
       book.title = document.getElementById('ws-book-title').value || '未命名';
       book.author = document.getElementById('ws-book-author').value || '';
-      book.updatedAt = Date.now();
-      saveState();
+      book.updatedAt = Date.now(); saveState();
       document.querySelectorAll('.dyn-book-title').forEach(el => { el.textContent = book.title; });
       markBackupDirty('已更新書籍資料');
     }
 
     function toggleBookCompletedStatus() {
       const book = getCurrentBook();
-      if (book.status === 'completed') {
-        book.status = 'reading'; book.completedDate = '';
-      } else {
-        book.status = 'completed'; book.completedDate = new Date().toISOString().slice(0, 10);
-      }
-      book.updatedAt = Date.now();
-      saveState();
-      renderWorkspaceView();
-      markBackupDirty('已更新完讀狀態');
+      if (book.status === 'completed') { book.status = 'reading'; book.completedDate = ''; }
+      else { book.status = 'completed'; book.completedDate = new Date().toISOString().slice(0, 10); }
+      book.updatedAt = Date.now(); saveState(); renderWorkspaceView(); markBackupDirty('已更新完讀狀態');
     }
 
     function switchStage(stage) {
@@ -1451,34 +1399,23 @@
     function handleEbookSelection() {
       const sel = window.getSelection().toString().trim();
       const bar = document.getElementById('ebook-selection-bar');
-      if (sel && sel.length > 1) {
-        currentSelectedEbookQuote = sel;
-        document.getElementById('selected-quote-preview').textContent = `「${sel.slice(0, 40)}」`;
-        bar.classList.remove('hidden');
-      } else {
-        bar.classList.add('hidden');
-      }
+      if (sel && sel.length > 1) { currentSelectedEbookQuote = sel; document.getElementById('selected-quote-preview').textContent = `「${sel.slice(0, 40)}」`; bar.classList.remove('hidden'); }
+      else bar.classList.add('hidden');
     }
 
     function quickClipEbookQuote(tagId) {
       if (!currentSelectedEbookQuote) return;
-      selectedNoteTagId = tagId;
-      switchStage('while');
+      selectedNoteTagId = tagId; switchStage('while');
       document.getElementById('note-quote-input').value = currentSelectedEbookQuote;
-      renderStickyTags();
-      showToast('已帶入劃線句子，寫下批注即可儲存！');
+      renderStickyTags(); showToast('已帶入劃線句子，寫下批注即可儲存！');
     }
 
     function toggleEbookPasteArea() { document.getElementById('ebook-paste-box').classList.toggle('hidden'); }
     function applyEbookText() {
       const txt = document.getElementById('ebook-raw-input').value.trim();
       if (!txt) return;
-      const book = getCurrentBook();
-      book.ebookText = txt; book.updatedAt = Date.now();
-      saveState();
-      document.getElementById('ebook-content-viewer').textContent = txt;
-      toggleEbookPasteArea();
-      markBackupDirty('已更新電子書內容');
+      const book = getCurrentBook(); book.ebookText = txt; book.updatedAt = Date.now(); saveState();
+      document.getElementById('ebook-content-viewer').textContent = txt; toggleEbookPasteArea(); markBackupDirty('已更新電子書內容');
     }
 
     function handleEbookFileUpload(event) {
@@ -1486,11 +1423,8 @@
       if (!file) return;
       const r = new FileReader();
       r.onload = e => {
-        const book = getCurrentBook();
-        book.ebookText = e.target.result; book.updatedAt = Date.now();
-        saveState();
-        document.getElementById('ebook-content-viewer').textContent = e.target.result;
-        markBackupDirty('已匯入電子書檔');
+        const book = getCurrentBook(); book.ebookText = e.target.result; book.updatedAt = Date.now(); saveState();
+        document.getElementById('ebook-content-viewer').textContent = e.target.result; markBackupDirty('已匯入電子書檔');
       };
       r.readAsText(file);
     }
@@ -1511,18 +1445,9 @@
       if (!title) return showToast('請輸入書名！');
       const now = Date.now();
       const newBook = {
-        id: 'book_' + now,
-        title,
-        author: document.getElementById('nb-author').value.trim() || '未知作者',
-        genre: document.getElementById('nb-genre').value,
-        readingMode: document.getElementById('nb-mode').value,
-        status: 'reading',
-        currentPage: 0,
-        completedDate: '',
-        badgeType: 'emoji',
-        badgeEmoji: '📘',
-        badgeImage: '',
-        updatedAt: now,
+        id: 'book_' + now, title, author: document.getElementById('nb-author').value.trim() || '未知作者',
+        genre: document.getElementById('nb-genre').value, readingMode: document.getElementById('nb-mode').value,
+        status: 'reading', currentPage: 0, completedDate: '', badgeType: 'emoji', badgeEmoji: '📘', badgeImage: '', updatedAt: now,
         plan: { totalPages: parseInt(document.getElementById('nb-pages').value) || 200, targetDays: 15, dailyMins: 20, goalType: '精讀做筆記', totalSeconds: 0 },
         tags: [
           { id: 't1', color: '#F59E0B', name: '核心觀念', desc: '關鍵重點' },
@@ -1533,11 +1458,7 @@
         preQuestions: [`《${title}》的核心主旨是什麼？`, '作者最想帶給讀者什麼轉變？', '書中有哪些關鍵詞或意象？', '我可以把哪一點應用在生活裡？'],
         notes: [], reviews: [], ebookText: '', finalEssay: ''
       };
-      appState.books.unshift(newBook);
-      saveState();
-      closeNewBookModal();
-      openBookWorkspace(newBook.id);
-      markBackupDirty(`已新增《${title}》`);
+      appState.books.unshift(newBook); saveState(); closeNewBookModal(); openBookWorkspace(newBook.id); markBackupDirty(`已新增《${title}》`);
     }
 
     function openWallpaperModal() { document.getElementById('wallpaper-modal').classList.remove('hidden'); }
@@ -1566,15 +1487,97 @@
     function toggleStyleDrawer() {
       document.getElementById('style-drawer').classList.toggle('translate-x-full');
       document.getElementById('style-drawer-backdrop').classList.toggle('hidden');
+      renderSavedStudyStyleInfo();
     }
-    function setTheme(t) { appState.theme = t; document.documentElement.setAttribute('data-theme', t); saveState(); applyWallpaperStyles(); }
+
+    function setTheme(t) { appState.theme = t; document.documentElement.setAttribute('data-theme', t); saveState(); applyWallpaperStyles(); renderSavedStudyStyleInfo(); }
     function setCustomAccent(c) { appState.accentColor = c; document.documentElement.style.setProperty('--accent-color', c); saveState(); }
-    function setFontFamily(f) { appState.fontFamily = f; document.documentElement.style.setProperty('--font-family', f); saveState(); }
+    function setFontFamily(f) { appState.fontFamily = f; document.documentElement.style.setProperty('--font-family', f); saveState(); renderSavedStudyStyleInfo(); }
+    function setTexture(tex) {
+      appState.texture = tex;
+      document.body.classList.remove(...ALL_TEXTURES);
+      document.body.classList.add(tex);
+      saveState();
+      renderSavedStudyStyleInfo();
+    }
+
+    function getReadableFontLabel(fontFamily = '') {
+      if (fontFamily.includes('LXGW WenKai')) return '霞鶩文楷';
+      if (fontFamily.includes('Iansui')) return '芫荽';
+      if (fontFamily.includes('Zen Maru Gothic')) return '圓潤手寫手帳體';
+      if (fontFamily.includes('Noto Serif TC')) return '優雅書卷明體';
+      return '現代無襯線體';
+    }
+
+    function getReadableTextureLabel(texture = '') {
+      const map = {
+        'texture-plain': '純淨素面',
+        'texture-paper': '溫暖紙質感',
+        'texture-dots': '點陣筆記本',
+        'texture-grid': '方格手帳紙',
+        'texture-lined': '橫線筆記本',
+        'texture-diagonal': '斜紋織布'
+      };
+      return map[texture] || '溫暖紙質感';
+    }
+
+    function renderSavedStudyStyleInfo() {
+      const badgeEl = document.getElementById('saved-style-badge');
+      const summaryEl = document.getElementById('saved-style-summary');
+      const applyBtn = document.getElementById('btn-apply-saved-style');
+      if (!badgeEl || !summaryEl || !applyBtn) return;
+      const preset = appState.savedStudyStyle;
+      if (!preset) {
+        badgeEl.textContent = '尚未儲存預設';
+        summaryEl.textContent = '調整好喜歡的字體、主題與紙張紋理後，點左側按鈕即可存成專屬風格。';
+        applyBtn.disabled = true;
+        return;
+      }
+      applyBtn.disabled = false;
+      badgeEl.textContent = '已儲存預設';
+      summaryEl.textContent = `主題：${preset.theme}｜字體：${getReadableFontLabel(preset.fontFamily)}｜紋理：${getReadableTextureLabel(preset.texture)}`;
+    }
+
+    function saveCurrentStudyStylePreset() {
+      appState.savedStudyStyle = {
+        theme: appState.theme || 'matcha',
+        accentColor: appState.accentColor || '#D97757',
+        fontFamily: appState.fontFamily || "'Zen Maru Gothic', sans-serif",
+        fontSize: Number(appState.fontSize) || 16,
+        texture: appState.texture || 'texture-paper',
+        wallpaper: appState.wallpaper ? { ...appState.wallpaper } : null
+      };
+      saveState(); renderSavedStudyStyleInfo(); markBackupDirty('已儲存自訂書房風格預設');
+      showToast('已將目前的字體、主題與紙張紋理存為書房風格預設！');
+    }
+
+    function applySavedStudyStylePreset() {
+      const preset = appState.savedStudyStyle;
+      if (!preset) return showToast('目前還沒有儲存的自訂風格預設喔！');
+      appState.theme = preset.theme || 'matcha';
+      appState.accentColor = preset.accentColor || '#D97757';
+      appState.fontFamily = preset.fontFamily || "'Zen Maru Gothic', sans-serif";
+      appState.fontSize = Number(preset.fontSize) || 16;
+      appState.texture = preset.texture || 'texture-paper';
+      if (preset.wallpaper) appState.wallpaper = { ...appState.wallpaper, ...preset.wallpaper };
+
+      document.documentElement.setAttribute('data-theme', appState.theme);
+      document.documentElement.style.setProperty('--accent-color', appState.accentColor);
+      document.documentElement.style.setProperty('--font-family', appState.fontFamily);
+      document.documentElement.style.setProperty('--base-font-size', `${appState.fontSize}px`);
+      document.body.classList.remove(...ALL_TEXTURES);
+      document.body.classList.add(appState.texture);
+      applyWallpaperStyles();
+      saveState(); renderSavedStudyStyleInfo(); markBackupDirty('已套用自訂書房風格預設');
+      showToast('已一鍵套用你的專屬書房風格！');
+    }
 
     window.addEventListener('DOMContentLoaded', () => {
       setTheme(appState.theme || 'matcha');
       setCustomAccent(appState.accentColor || '#D97757');
       setFontFamily(appState.fontFamily || "'Zen Maru Gothic', sans-serif");
+      setTexture(appState.texture || 'texture-paper');
+      renderSavedStudyStyleInfo();
       renderBackupStatusBadge();
       if (appState.activeView === 'workspace') openBookWorkspace(appState.activeBookId);
       else navigateToLibrary();
